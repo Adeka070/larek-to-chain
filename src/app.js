@@ -19,7 +19,8 @@
     catch (e) { toast('Не удалось сохранить прогресс в браузере: ' + e.message + '. Скачайте сохранение через меню ⋯.', 'error'); }
   }
   function load() {
-    const raw = localStorage.getItem(SAVE_KEY);
+    let raw = null;
+    try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { toast('Браузер не даёт сохранять прогресс: игра работает, но после перезагрузки начнётся заново.', 'error'); }
     if (!raw) return E.newGame(Date.now() % 1e9);
     try { return E.deserialize(raw); }
     catch (e) { toast('Сохранение не прочиталось (' + e.message + '). Начата новая игра.', 'error'); return E.newGame(Date.now() % 1e9); }

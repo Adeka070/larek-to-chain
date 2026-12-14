@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>От ларька до торговой сети</title>
+<meta name="claude:search" content="Браузерная экономическая игра-симулятор магазина: игрок начинает с ларька, закупает товар, обслуживает покупателей и растёт до магазина и торговой сети. Есть журнал операций с поиском и фильтрами, отчёт о прибыли, сверка итогов, правила автозаказа и прогноз спроса, который учится на продажах. Похоже на тайкун и учётную систему магазина.">
+<meta name="author" content="Адильхан Абельдинов">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%AA%3C/text%3E%3C/svg%3E">
 <style>
 :root {
@@ -938,7 +940,8 @@ input[type=number] { width: 110px; }
     catch (e) { toast('Не удалось сохранить прогресс в браузере: ' + e.message + '. Скачайте сохранение через меню ⋯.', 'error'); }
   }
   function load() {
-    const raw = localStorage.getItem(SAVE_KEY);
+    let raw = null;
+    try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { toast('Браузер не даёт сохранять прогресс: игра работает, но после перезагрузки начнётся заново.', 'error'); }
     if (!raw) return E.newGame(Date.now() % 1e9);
     try { return E.deserialize(raw); }
     catch (e) { toast('Сохранение не прочиталось (' + e.message + '). Начата новая игра.', 'error'); return E.newGame(Date.now() % 1e9); }
