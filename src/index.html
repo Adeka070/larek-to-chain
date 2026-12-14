@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>От ларька до торговой сети</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%AA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="brand-icon" id="stageIcon">🛖</span>
+    <div>
+      <div class="brand-title">От ларька до сети</div>
+      <div class="brand-sub"><span id="stageTitle">Ларёк</span> · день <b id="dayNum">1</b></div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn primary" id="btnDay" title="Утром срабатывают правила автозаказа, днём приходят покупатели, вечером списывается аренда">Следующий день ▶</button>
+    <button class="btn" id="btnDay7">+7 дней</button>
+    <button class="btn" id="btnDay30">+30 дней</button>
+    <details class="menu">
+      <summary class="btn ghost" aria-label="Меню">⋯</summary>
+      <div class="menu-list">
+        <button id="btnExport">Скачать сохранение (JSON)</button>
+        <label class="file-btn">Загрузить сохранение<input type="file" id="fileImport" accept=".json,application/json"></label>
+        <button id="btnNewGame" class="danger">Начать игру заново</button>
+      </div>
+    </details>
+  </div>
+</header>
+
+<section class="kpis" id="kpis"></section>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="shop" class="active">🏪 Магазин</button>
+  <button data-tab="goods">📦 Товары</button>
+  <button data-tab="ops">🧾 Операции</button>
+  <button data-tab="report">📊 Отчёт и сверка</button>
+  <button data-tab="auto">⚙️ Автоматизация</button>
+  <button data-tab="adapt">🧠 Адаптация</button>
+  <button data-tab="growth">🚀 Развитие</button>
+</nav>
+
+<main>
+  <!-- Магазин -->
+  <section class="tab" id="tab-shop">
+    <div class="shop-grid">
+      <div class="panel scene-panel">
+        <div class="scene-head">
+          <div class="store-switch" id="storeSwitch"></div>
+          <div class="hint" id="sceneHint"></div>
+        </div>
+        <div class="scene" id="scene">
+          <div class="sky"></div>
+          <div class="building" id="building">🛖</div>
+          <div class="street" id="street"></div>
+          <div class="ground"></div>
+        </div>
+        <div class="shelves" id="shelves"></div>
+      </div>
+      <aside class="side">
+        <div class="panel">
+          <h3>Следующий этап</h3>
+          <div id="nextStage"></div>
+        </div>
+        <div class="panel">
+          <h3>Забрать деньги себе</h3>
+          <p class="muted small">Это не расход магазина. Сумма уходит из кассы и копится отдельно в «Забрано себе».</p>
+          <form class="row" id="withdrawForm">
+            <input type="number" min="1" step="1" id="withdrawAmount" placeholder="Сумма, ₸" required>
+            <button class="btn">Забрать</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Лента событий</h3>
+          <ul class="feed" id="feed"></ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Товары -->
+  <section class="tab hidden" id="tab-goods">
+    <div class="panel">
+      <div class="filters">
+        <input type="search" id="goodsSearch" placeholder="Поиск товара">
+        <select id="goodsStore"></select>
+        <label class="check"><input type="checkbox" id="goodsLow"> Только низкий остаток</label>
+      </div>
+      <div class="table-wrap"><table class="table" id="goodsTable"></table></div>
+      <p class="muted small">«Хватит на» = остаток ÷ прогноз спроса в день. Прогноз берётся из вкладки «Адаптация».</p>
+    </div>
+  </section>
+
+  <!-- Операции -->
+  <section class="tab hidden" id="tab-ops">
+    <div class="panel">
+      <div class="filters">
+        <input type="search" id="opsSearch" placeholder="Поиск: товар, №, заметка">
+        <select id="opsType">
+          <option value="">Все типы</option>
+          <option value="sale">Продажа</option>
+          <option value="purchase">Поставка</option>
+          <option value="expense">Расход</option>
+          <option value="withdraw">Забрал себе</option>
+          <option value="invest">Вложение</option>
+        </select>
+        <select id="opsStore"></select>
+        <select id="opsSource">
+          <option value="">Любой источник</option>
+          <option value="manual">Вручную</option>
+          <option value="auto">Автоматизация</option>
+          <option value="sim">Симуляция дня</option>
+        </select>
+        <label class="range">День с <input type="number" id="opsFrom" min="1"> по <input type="number" id="opsTo" min="1"></label>
+      </div>
+      <div class="ops-sum" id="opsSum"></div>
+      <div class="table-wrap"><table class="table" id="opsTable"></table></div>
+      <div class="pager" id="opsPager"></div>
+    </div>
+  </section>
+
+  <!-- Отчёт и сверка -->
+  <section class="tab hidden" id="tab-report">
+    <div class="panel">
+      <div class="filters">
+        <select id="repPeriod">
+          <option value="7">Последние 7 дней</option>
+          <option value="30">Последние 30 дней</option>
+          <option value="all">Всё время</option>
+          <option value="custom">Свой период</option>
+        </select>
+        <label class="range hidden" id="repCustom">с <input type="number" id="repFrom" min="1"> по <input type="number" id="repTo" min="1"></label>
+        <select id="repStore"></select>
+      </div>
+      <div class="report-cards" id="repCards"></div>
+      <div class="chart" id="repChart"></div>
+      <details class="explain">
+        <summary>Как считается результат</summary>
+        <p><b>Выручка</b> = сумма всех продаж за период. <b>Себестоимость продаж</b> = проданные штуки × закупочная цена.
+        <b>Расходы</b> = аренда и коммунальные точек за каждый день. <b>Прибыль</b> = выручка − себестоимость − расходы.</p>
+        <p>Закупки не считаются расходом: деньги превращаются в товар на полке и становятся расходом, только когда товар продан.
+        Вложения в расширение и деньги, которые владелец забрал себе, показаны отдельно и в прибыль не входят.</p>
+      </details>
+    </div>
+    <div class="panel">
+      <h3>Сверка с журналом операций</h3>
+      <p class="muted small">Деньги и остатки заново пересчитываются только по журналу операций, с нуля от стартового капитала, и сравниваются с тем, что показывает игра.</p>
+      <div id="recon"></div>
+    </div>
+  </section>
+
+  <!-- Автоматизация -->
+  <section class="tab hidden" id="tab-auto">
+    <div class="panel">
+      <h3>Новое правило автозаказа</h3>
+      <p class="muted small">Правила проверяются каждое утро до прихода покупателей. Если остаток ≤ порога, магазин сам заказывает партию у поставщика.</p>
+      <form class="rule-form" id="ruleForm">
+        <label>Точка <select id="ruleStore"></select></label>
+        <label>Товар <select id="ruleProduct"></select></label>
+        <label>Если остаток ≤ <input type="number" id="ruleMin" value="10" min="0"></label>
+        <label>Заказать
+          <select id="ruleMode">
+            <option value="fixed">фиксированно</option>
+            <option value="forecast">по прогнозу спроса</option>
+          </select>
+        </label>
+        <label id="ruleQtyWrap">Штук <input type="number" id="ruleQty" value="30" min="1"></label>
+        <label id="ruleCoverWrap" class="hidden">Запас на дней <input type="number" id="ruleCover" value="3" min="1"></label>
+        <button class="btn primary">Добавить правило</button>
+      </form>
+    </div>
+    <div class="panel">
+      <h3>Правила</h3>
+      <div class="table-wrap"><table class="table" id="rulesTable"></table></div>
+    </div>
+    <div class="panel">
+      <h3>Что сделала автоматизация</h3>
+      <ul class="feed" id="autoFeed"></ul>
+    </div>
+  </section>
+
+  <!-- Адаптация -->
+  <section class="tab hidden" id="tab-adapt">
+    <div class="panel">
+      <h3>Прогноз спроса учится на продажах</h3>
+      <p>Каждый вечер для каждой точки и товара берётся <b>спрос дня</b> = продано + упущено (покупатель хотел, но товара не было).
+      Прогноз сдвигается к нему: <code>прогноз ← прогноз + α × (спрос дня − прогноз)</code>.
+      Прогноз используют правила с режимом «по прогнозу спроса», а таблица товаров по нему считает, на сколько дней хватит остатка.
+      Проведённые операции адаптация не меняет.</p>
+      <form class="row" id="alphaForm">
+        <label>α, скорость обучения <input type="number" id="alphaInput" min="0.01" max="1" step="0.01"></label>
+        <button class="btn">Сохранить</button>
+        <button type="button" class="btn danger" id="btnResetAdapt">Сбросить адаптацию</button>
+      </form>
+    </div>
+    <div class="panel">
+      <div class="filters"><select id="adaptStore"></select></div>
+      <div class="table-wrap"><table class="table" id="adaptTable"></table></div>
+    </div>
+    <div class="panel">
+      <h3>Прогноз и фактический спрос по дням</h3>
+      <div class="filters"><select id="adaptChartProduct"></select></div>
+      <div class="chart" id="adaptChart"></div>
+    </div>
+  </section>
+
+  <!-- Развитие -->
+  <section class="tab hidden" id="tab-growth">
+    <div class="stages" id="stages"></div>
+  </section>
+</main>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

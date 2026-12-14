@@ -1,0 +1,12 @@
+{
+  "name": "larek-to-chain",
+  "version": "1.0.0",
+  "description": "Игра «От ларька до торговой сети»: тестовое задание CashFactories",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build": "node build.js",
+    "start": "cd src && python3 -m http.server 8000"
+  },
+  "license": "MIT"
+}

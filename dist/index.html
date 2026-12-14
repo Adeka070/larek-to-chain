@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>От ларька до торговой сети</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%AA%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #f6f1e7;
+  --panel: #fffdf8;
+  --ink: #2a2118;
+  --muted: #7a6c5d;
+  --line: #e7dccb;
+  --accent: #d9731a;
+  --accent-ink: #fff;
+  --green: #2f8a4c;
+  --red: #c0392b;
+  --blue: #2c6fb3;
+  --violet: #7b4fb3;
+  --sky1: #ffd9a0;
+  --sky2: #ffefd2;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(60, 40, 10, .06), 0 6px 18px rgba(60, 40, 10, .06);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+h3 { margin: 0 0 10px; font-size: 16px; }
+code { background: #f3e9d8; padding: 1px 6px; border-radius: 6px; font-size: 13px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.hidden { display: none !important; }
+
+.top {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 20px; background: rgba(255, 250, 240, .92); backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-icon { font-size: 34px; }
+.brand-title { font-weight: 800; font-size: 18px; letter-spacing: -.2px; }
+.brand-sub { color: var(--muted); font-size: 13px; }
+.actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+.btn {
+  border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 10px;
+  padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; transition: transform .05s, background .15s;
+}
+.btn:hover { background: #fbf3e6; }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { background: #c4630f; }
+.btn.danger, button.danger { color: var(--red); }
+.btn.small { padding: 4px 10px; font-size: 13px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.ghost { border-color: transparent; background: transparent; }
+
+.menu { position: relative; }
+.menu summary { list-style: none; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu-list {
+  position: absolute; right: 0; top: 44px; background: #fff; border: 1px solid var(--line);
+  border-radius: 12px; box-shadow: var(--shadow); padding: 6px; min-width: 230px; display: grid; z-index: 30;
+}
+.menu-list button, .file-btn {
+  text-align: left; background: none; border: 0; padding: 9px 10px; border-radius: 8px; font: inherit; cursor: pointer;
+}
+.menu-list button:hover, .file-btn:hover { background: #fbf3e6; }
+.file-btn input { display: none; }
+
+.kpis {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; padding: 14px 20px 4px;
+}
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; box-shadow: var(--shadow); }
+.kpi .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
+.kpi .value { font-size: 21px; font-weight: 800; margin-top: 2px; white-space: nowrap; }
+.kpi .note { font-size: 12px; color: var(--muted); }
+.kpi.money .value { color: var(--green); }
+.kpi.negative .value { color: var(--red); }
+.kpi.owner .value { color: var(--violet); }
+
+.tabs { display: flex; gap: 6px; padding: 12px 20px 0; overflow-x: auto; scrollbar-width: none; }
+.tabs button {
+  border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 14px;
+  font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; color: var(--muted);
+}
+.tabs button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+main { padding: 14px 20px 60px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
+
+.shop-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 14px; align-items: start; }
+.side .panel { margin-bottom: 14px; }
+
+.scene-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.store-switch { display: flex; gap: 6px; flex-wrap: wrap; }
+.store-switch button { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 5px 10px; cursor: pointer; font: inherit; }
+.store-switch button.active { border-color: var(--accent); background: #fff1e2; font-weight: 700; }
+.hint { color: var(--muted); font-size: 13px; }
+
+.scene {
+  position: relative; height: 170px; border-radius: 12px; overflow: hidden;
+  background: linear-gradient(var(--sky1), var(--sky2));
+}
+.scene .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; background: linear-gradient(#cfa46a, #b88a4e); }
+.scene .building { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); font-size: 92px; line-height: 1; filter: drop-shadow(0 6px 6px rgba(0,0,0,.15)); transition: transform .3s; }
+.scene .building.bump { transform: translateX(-50%) scale(1.08); }
+.scene .street { position: absolute; inset: 0; pointer-events: none; }
+.walker { position: absolute; bottom: 30px; font-size: 30px; animation: walk 2.2s linear forwards; }
+@keyframes walk {
+  0% { left: -40px; opacity: 0; }
+  10% { opacity: 1; }
+  45% { left: calc(50% - 60px); }
+  55% { left: calc(50% - 60px); }
+  100% { left: calc(100% + 40px); opacity: .9; }
+}
+.coin { position: absolute; font-weight: 800; color: var(--green); font-size: 15px; animation: float 1.4s ease-out forwards; }
+@keyframes float { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-50px); opacity: 0; } }
+
+.shelves { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; margin-top: 12px; }
+.item { border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: #fff; }
+.item.locked { opacity: .5; background: #f6efe4; }
+.item.low { border-color: #f0b27a; background: #fff8f0; }
+.item.empty { border-color: #e6a39b; background: #fff4f2; }
+.item-head { display: flex; gap: 8px; align-items: center; }
+.item-emoji { font-size: 28px; }
+.item-name { font-weight: 700; }
+.item-prices { font-size: 12px; color: var(--muted); }
+.bar { height: 7px; background: #efe5d6; border-radius: 99px; overflow: hidden; margin: 8px 0 4px; }
+.bar > i { display: block; height: 100%; background: var(--green); border-radius: 99px; transition: width .3s; }
+.item.low .bar > i { background: #e69138; }
+.item.empty .bar > i { background: var(--red); }
+.item-meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+.item-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.item-actions input { width: 64px; flex: 0 0 64px; padding: 5px 7px; }
+.item-actions .btn { flex: 1 1 auto; white-space: nowrap; }
+
+input, select {
+  font: inherit; border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; background: #fff; color: var(--ink); min-width: 0;
+}
+input[type=number] { width: 110px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.row label { display: flex; gap: 6px; align-items: center; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.filters input[type=search] { min-width: 220px; flex: 1; }
+.range input { width: 80px; }
+.check { display: flex; gap: 6px; align-items: center; font-size: 14px; }
+
+.table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 10px; max-height: 620px; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th { position: sticky; top: 0; background: #f8f0e3; text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .3px; color: var(--muted); z-index: 1; }
+.table th, .table td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.table tr:hover td { background: #fffaf2; }
+.table td.num, .table th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.plus { color: var(--green); font-weight: 700; }
+.minus { color: var(--red); font-weight: 700; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.b-sale { background: #e3f4e8; color: var(--green); }
+.b-purchase { background: #e4eefa; color: var(--blue); }
+.b-expense { background: #fbe7e4; color: var(--red); }
+.b-withdraw { background: #efe6fa; color: var(--violet); }
+.b-invest { background: #fff0d9; color: #a35a00; }
+.b-auto { background: #fff0d9; color: #a35a00; }
+.b-sim { background: #eee; color: #555; }
+.b-manual { background: #e9f1ee; color: #2d6a58; }
+.ok { color: var(--green); font-weight: 700; }
+.bad { color: var(--red); font-weight: 700; }
+.delta { font-size: 12px; color: var(--muted); }
+
+.ops-sum { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; margin-bottom: 10px; }
+.ops-sum b { font-variant-numeric: tabular-nums; }
+.pager { display: flex; gap: 6px; align-items: center; justify-content: flex-end; margin-top: 10px; flex-wrap: wrap; }
+
+.feed { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow: auto; }
+.feed li { padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+.feed li .d { color: var(--muted); font-size: 12px; margin-right: 6px; }
+.feed li.auto { border-left: 3px solid #e69138; padding-left: 8px; }
+.feed li.auto-fail, .feed li.warn { border-left: 3px solid var(--red); padding-left: 8px; }
+.feed li.stage { border-left: 3px solid var(--violet); padding-left: 8px; }
+.feed li.adapt { border-left: 3px solid var(--blue); padding-left: 8px; }
+
+.progress { margin: 8px 0; }
+.progress .lbl { display: flex; justify-content: space-between; font-size: 13px; }
+.next-gives { font-size: 13px; color: var(--muted); margin: 8px 0; }
+
+.report-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.rc { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; }
+.rc .label { font-size: 12px; color: var(--muted); }
+.rc .value { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.rc.total { background: #f2faf4; border-color: #bfe2c9; }
+.rc.side { background: #f7f2fc; border-color: #ddd0ee; }
+.chart { margin-top: 14px; }
+.chart svg { width: 100%; height: 180px; display: block; }
+.chart-axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.explain { margin-top: 12px; font-size: 14px; }
+.explain summary { cursor: pointer; font-weight: 700; }
+
+.recon-head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.recon-status { font-size: 18px; font-weight: 800; }
+
+.rule-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.rule-form label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+
+.stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.stage-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+.stage-card.current { border-color: var(--accent); box-shadow: 0 0 0 2px #f6c99c; }
+.stage-card.done { opacity: .75; }
+.stage-card .big { font-size: 48px; }
+.stage-card ul { padding-left: 18px; margin: 8px 0; font-size: 14px; }
+
+.toasts { position: fixed; right: 16px; bottom: 16px; display: grid; gap: 8px; z-index: 50; max-width: min(420px, 92vw); }
+.toast { background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 10px; box-shadow: var(--shadow); font-size: 14px; animation: tin .2s; }
+.toast.error { background: var(--red); }
+.toast.good { background: var(--green); }
+@keyframes tin { from { transform: translateY(10px); opacity: 0; } }
+
+@media (max-width: 1100px) {
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .shop-grid { grid-template-columns: 1fr; }
+  .stages { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .top { padding: 8px 12px; }
+  main, .kpis, .tabs { padding-left: 12px; padding-right: 12px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi .value { font-size: 17px; }
+  .actions .btn { padding: 7px 10px; }
+  .scene { height: 140px; }
+  .scene .building { font-size: 72px; }
+  .filters input[type=search] { min-width: 0; width: 100%; }
+  .table { font-size: 13px; }
+}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="brand-icon" id="stageIcon">🛖</span>
+    <div>
+      <div class="brand-title">От ларька до сети</div>
+      <div class="brand-sub"><span id="stageTitle">Ларёк</span> · день <b id="dayNum">1</b></div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn primary" id="btnDay" title="Утром срабатывают правила автозаказа, днём приходят покупатели, вечером списывается аренда">Следующий день ▶</button>
+    <button class="btn" id="btnDay7">+7 дней</button>
+    <button class="btn" id="btnDay30">+30 дней</button>
+    <details class="menu">
+      <summary class="btn ghost" aria-label="Меню">⋯</summary>
+      <div class="menu-list">
+        <button id="btnExport">Скачать сохранение (JSON)</button>
+        <label class="file-btn">Загрузить сохранение<input type="file" id="fileImport" accept=".json,application/json"></label>
+        <button id="btnNewGame" class="danger">Начать игру заново</button>
+      </div>
+    </details>
+  </div>
+</header>
+
+<section class="kpis" id="kpis"></section>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="shop" class="active">🏪 Магазин</button>
+  <button data-tab="goods">📦 Товары</button>
+  <button data-tab="ops">🧾 Операции</button>
+  <button data-tab="report">📊 Отчёт и сверка</button>
+  <button data-tab="auto">⚙️ Автоматизация</button>
+  <button data-tab="adapt">🧠 Адаптация</button>
+  <button data-tab="growth">🚀 Развитие</button>
+</nav>
+
+<main>
+  <!-- Магазин -->
+  <section class="tab" id="tab-shop">
+    <div class="shop-grid">
+      <div class="panel scene-panel">
+        <div class="scene-head">
+          <div class="store-switch" id="storeSwitch"></div>
+          <div class="hint" id="sceneHint"></div>
+        </div>
+        <div class="scene" id="scene">
+          <div class="sky"></div>
+          <div class="building" id="building">🛖</div>
+          <div class="street" id="street"></div>
+          <div class="ground"></div>
+        </div>
+        <div class="shelves" id="shelves"></div>
+      </div>
+      <aside class="side">
+        <div class="panel">
+          <h3>Следующий этап</h3>
+          <div id="nextStage"></div>
+        </div>
+        <div class="panel">
+          <h3>Забрать деньги себе</h3>
+          <p class="muted small">Это не расход магазина. Сумма уходит из кассы и копится отдельно в «Забрано себе».</p>
+          <form class="row" id="withdrawForm">
+            <input type="number" min="1" step="1" id="withdrawAmount" placeholder="Сумма, ₸" required>
+            <button class="btn">Забрать</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Лента событий</h3>
+          <ul class="feed" id="feed"></ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Товары -->
+  <section class="tab hidden" id="tab-goods">
+    <div class="panel">
+      <div class="filters">
+        <input type="search" id="goodsSearch" placeholder="Поиск товара">
+        <select id="goodsStore"></select>
+        <label class="check"><input type="checkbox" id="goodsLow"> Только низкий остаток</label>
+      </div>
+      <div class="table-wrap"><table class="table" id="goodsTable"></table></div>
+      <p class="muted small">«Хватит на» = остаток ÷ прогноз спроса в день. Прогноз берётся из вкладки «Адаптация».</p>
+    </div>
+  </section>
+
+  <!-- Операции -->
+  <section class="tab hidden" id="tab-ops">
+    <div class="panel">
+      <div class="filters">
+        <input type="search" id="opsSearch" placeholder="Поиск: товар, №, заметка">
+        <select id="opsType">
+          <option value="">Все типы</option>
+          <option value="sale">Продажа</option>
+          <option value="purchase">Поставка</option>
+          <option value="expense">Расход</option>
+          <option value="withdraw">Забрал себе</option>
+          <option value="invest">Вложение</option>
+        </select>
+        <select id="opsStore"></select>
+        <select id="opsSource">
+          <option value="">Любой источник</option>
+          <option value="manual">Вручную</option>
+          <option value="auto">Автоматизация</option>
+          <option value="sim">Симуляция дня</option>
+        </select>
+        <label class="range">День с <input type="number" id="opsFrom" min="1"> по <input type="number" id="opsTo" min="1"></label>
+      </div>
+      <div class="ops-sum" id="opsSum"></div>
+      <div class="table-wrap"><table class="table" id="opsTable"></table></div>
+      <div class="pager" id="opsPager"></div>
+    </div>
+  </section>
+
+  <!-- Отчёт и сверка -->
+  <section class="tab hidden" id="tab-report">
+    <div class="panel">
+      <div class="filters">
+        <select id="repPeriod">
+          <option value="7">Последние 7 дней</option>
+          <option value="30">Последние 30 дней</option>
+          <option value="all">Всё время</option>
+          <option value="custom">Свой период</option>
+        </select>
+        <label class="range hidden" id="repCustom">с <input type="number" id="repFrom" min="1"> по <input type="number" id="repTo" min="1"></label>
+        <select id="repStore"></select>
+      </div>
+      <div class="report-cards" id="repCards"></div>
+      <div class="chart" id="repChart"></div>
+      <details class="explain">
+        <summary>Как считается результат</summary>
+        <p><b>Выручка</b> = сумма всех продаж за период. <b>Себестоимость продаж</b> = проданные штуки × закупочная цена.
+        <b>Расходы</b> = аренда и коммунальные точек за каждый день. <b>Прибыль</b> = выручка − себестоимость − расходы.</p>
+        <p>Закупки не считаются расходом: деньги превращаются в товар на полке и становятся расходом, только когда товар продан.
+        Вложения в расширение и деньги, которые владелец забрал себе, показаны отдельно и в прибыль не входят.</p>
+      </details>
+    </div>
+    <div class="panel">
+      <h3>Сверка с журналом операций</h3>
+      <p class="muted small">Деньги и остатки заново пересчитываются только по журналу операций, с нуля от стартового капитала, и сравниваются с тем, что показывает игра.</p>
+      <div id="recon"></div>
+    </div>
+  </section>
+
+  <!-- Автоматизация -->
+  <section class="tab hidden" id="tab-auto">
+    <div class="panel">
+      <h3>Новое правило автозаказа</h3>
+      <p class="muted small">Правила проверяются каждое утро до прихода покупателей. Если остаток ≤ порога, магазин сам заказывает партию у поставщика.</p>
+      <form class="rule-form" id="ruleForm">
+        <label>Точка <select id="ruleStore"></select></label>
+        <label>Товар <select id="ruleProduct"></select></label>
+        <label>Если остаток ≤ <input type="number" id="ruleMin" value="10" min="0"></label>
+        <label>Заказать
+          <select id="ruleMode">
+            <option value="fixed">фиксированно</option>
+            <option value="forecast">по прогнозу спроса</option>
+          </select>
+        </label>
+        <label id="ruleQtyWrap">Штук <input type="number" id="ruleQty" value="30" min="1"></label>
+        <label id="ruleCoverWrap" class="hidden">Запас на дней <input type="number" id="ruleCover" value="3" min="1"></label>
+        <button class="btn primary">Добавить правило</button>
+      </form>
+    </div>
+    <div class="panel">
+      <h3>Правила</h3>
+      <div class="table-wrap"><table class="table" id="rulesTable"></table></div>
+    </div>
+    <div class="panel">
+      <h3>Что сделала автоматизация</h3>
+      <ul class="feed" id="autoFeed"></ul>
+    </div>
+  </section>
+
+  <!-- Адаптация -->
+  <section class="tab hidden" id="tab-adapt">
+    <div class="panel">
+      <h3>Прогноз спроса учится на продажах</h3>
+      <p>Каждый вечер для каждой точки и товара берётся <b>спрос дня</b> = продано + упущено (покупатель хотел, но товара не было).
+      Прогноз сдвигается к нему: <code>прогноз ← прогноз + α × (спрос дня − прогноз)</code>.
+      Прогноз используют правила с режимом «по прогнозу спроса», а таблица товаров по нему считает, на сколько дней хватит остатка.
+      Проведённые операции адаптация не меняет.</p>
+      <form class="row" id="alphaForm">
+        <label>α, скорость обучения <input type="number" id="alphaInput" min="0.01" max="1" step="0.01"></label>
+        <button class="btn">Сохранить</button>
+        <button type="button" class="btn danger" id="btnResetAdapt">Сбросить адаптацию</button>
+      </form>
+    </div>
+    <div class="panel">
+      <div class="filters"><select id="adaptStore"></select></div>
+      <div class="table-wrap"><table class="table" id="adaptTable"></table></div>
+    </div>
+    <div class="panel">
+      <h3>Прогноз и фактический спрос по дням</h3>
+      <div class="filters"><select id="adaptChartProduct"></select></div>
+      <div class="chart" id="adaptChart"></div>
+    </div>
+  </section>
+
+  <!-- Развитие -->
+  <section class="tab hidden" id="tab-growth">
+    <div class="stages" id="stages"></div>
+  </section>
+</main>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+/*
+ * От ларька до торговой сети: игровой движок.
+ * Чистая логика без DOM: состояние, операции, симуляция, автоматизация, адаптация, сверка.
+ * Работает в браузере (window.Engine) и в Node (module.exports) для тестов.
+ */
+(function (root) {
+  'use strict';
+
+  const VERSION = 1;
+  const START_CASH = 50000;
+
+  // Каталог товаров. buy: закупочная цена у поставщика, sell: цена продажи,
+  // weight: базовая доля в спросе, stage: с какого этапа товар доступен.
+  const PRODUCTS = [
+    { id: 'water', name: 'Вода 0,5 л', emoji: '💧', buy: 120, sell: 200, weight: 1.4, stage: 'kiosk' },
+    { id: 'bread', name: 'Хлеб', emoji: '🍞', buy: 150, sell: 230, weight: 1.2, stage: 'kiosk' },
+    { id: 'chips', name: 'Чипсы', emoji: '🥔', buy: 300, sell: 480, weight: 0.9, stage: 'kiosk' },
+    { id: 'gum', name: 'Жвачка', emoji: '🍬', buy: 100, sell: 180, weight: 0.8, stage: 'kiosk' },
+    { id: 'milk', name: 'Молоко 1 л', emoji: '🥛', buy: 380, sell: 520, weight: 1.1, stage: 'shop' },
+    { id: 'coffee', name: 'Кофе 3в1', emoji: '☕', buy: 90, sell: 160, weight: 0.9, stage: 'shop' },
+    { id: 'choco', name: 'Шоколад', emoji: '🍫', buy: 350, sell: 560, weight: 0.8, stage: 'shop' },
+    { id: 'juice', name: 'Сок 1 л', emoji: '🧃', buy: 450, sell: 690, weight: 0.7, stage: 'shop' }
+  ];
+
+  const STAGE_ORDER = ['kiosk', 'shop', 'chain'];
+
+  // Параметры этапов. customers: покупатели в день на одну точку, capacity: место на полке под товар,
+  // rent: расходы точки в день (аренда, свет, налог на точку упрощённо).
+  const STAGES = {
+    kiosk: { title: 'Ларёк', icon: '🛖', customers: [15, 25], capacity: 60, rent: 800, maxStores: 1 },
+    shop: { title: 'Магазин', icon: '🏪', customers: [40, 60], capacity: 150, rent: 4000, maxStores: 1 },
+    chain: { title: 'Торговая сеть', icon: '🏬', customers: [40, 60], capacity: 150, rent: 4000, maxStores: 3 }
+  };
+
+  // Условия перехода между этапами. revenue: накопленная выручка за всё время.
+  const UPGRADES = {
+    shop: { from: 'kiosk', cash: 120000, revenue: 250000, cost: 80000,
+      gives: 'Ещё 4 товара, полка на 150 шт., 40–60 покупателей в день, аренда 4 000 ₸ в день' },
+    chain: { from: 'shop', cash: 400000, revenue: 1200000, cost: 300000,
+      gives: 'Вторая точка, затем третья, у каждой свои остатки, правила и прогноз спроса' }
+  };
+  const NEW_STORE_COST = 300000;
+  const STORE_NAMES = ['Центр, Торайгырова 1', 'Северный, Естая 85', 'Усольский, Камзина 41'];
+
+  const DEFAULT_ALPHA = 0.3;
+  const LOST_SWITCH_CHANCE = 0.5; // если товара нет, половина покупателей берёт другой товар
+
+  // ---------- Случайные числа с зерном: одинаковое зерно даёт одинаковую игру ----------
+  function rng(state) {
+    let t = (state.seed += 0x6D2B79F5) >>> 0;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  function randInt(state, a, b) { return a + Math.floor(rng(state) * (b - a + 1)); }
+
+  // ---------- Помощники ----------
+  const productById = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
+  function stageIndex(s) { return STAGE_ORDER.indexOf(s); }
+  function productsForStage(stage) { return PRODUCTS.filter(p => stageIndex(p.stage) <= stageIndex(stage)); }
+  function storeById(state, id) { return state.stores.find(s => s.id === id); }
+  function stageConf(state) { return STAGES[state.stage]; }
+
+  function makeStore(state, index, day) {
+    // Скрытый «истинный» спрос каждой точки отличается от базового: его и должна выучить адаптация.
+    const taste = {};
+    PRODUCTS.forEach(p => { taste[p.id] = Math.round((0.6 + rng(state) * 1.0) * 100) / 100; });
+    return { id: 's' + (index + 1), name: STORE_NAMES[index] || ('Точка ' + (index + 1)), opened: day, stock: {}, taste };
+  }
+
+  // Начальный прогноз спроса: средний поток покупателей × 2 товара на чек × доля товара в каталоге этапа.
+  function initialForecast(stage, productId) {
+    const conf = STAGES[stage];
+    const list = productsForStage(stage);
+    const total = list.reduce((s, p) => s + p.weight, 0);
+    const p = productById[productId];
+    if (!list.includes(p)) return 0;
+    const avgCustomers = (conf.customers[0] + conf.customers[1]) / 2;
+    return Math.round(avgCustomers * 2 * (p.weight / total) * 10) / 10;
+  }
+
+  function newGame(seed) {
+    const state = {
+      version: VERSION,
+      seed: (seed >>> 0) || 20261214,
+      day: 1,
+      stage: 'kiosk',
+      cash: START_CASH,
+      ownerTaken: 0,
+      stores: [],
+      rules: [],
+      ops: [],
+      events: [],
+      nextOpId: 1,
+      nextRuleId: 1,
+      adaptation: { alpha: DEFAULT_ALPHA, forecast: {}, log: [] },
+      daily: [] // сводка по дням: продажи, упущенный спрос, выручка
+    };
+    state.stores.push(makeStore(state, 0, 1));
+    resetAdaptation(state, true);
+    logEvent(state, 'stage', 'Открыт ларёк. Стартовый капитал ' + fmt(START_CASH) + '. Закупите товар, иначе покупателям нечего продать.');
+    return state;
+  }
+
+  function fmt(n) {
+    const sign = n < 0 ? '−' : '';
+    return sign + Math.abs(Math.round(n)).toLocaleString('ru-RU').replace(/,/g, ' ') + ' ₸';
+  }
+
+  function logEvent(state, kind, text, extra) {
+    state.events.push(Object.assign({ day: state.day, kind, text }, extra || {}));
+    if (state.events.length > 3000) state.events.splice(0, state.events.length - 3000);
+  }
+
+  // ---------- Операции: единственный способ изменить деньги и остатки ----------
+  function pushOp(state, op) {
+    op.id = state.nextOpId++;
+    op.day = state.day;
+    op.cashAfter = state.cash;
+    state.ops.push(op);
+    return op;
+  }
+
+  function stockOf(state, storeId, pid) { const s = storeById(state, storeId); return (s && s.stock[pid]) || 0; }
+
+  /** Поставка: запас растёт, деньги уменьшаются. Возвращает {ok, op|error}. */
+  function purchase(state, storeId, pid, qty, source) {
+    qty = Math.floor(Number(qty));
+    const store = storeById(state, storeId);
+    const p = productById[pid];
+    if (!store || !p) return { ok: false, error: 'Нет такой точки или товара.' };
+    if (!productsForStage(state.stage).includes(p)) return { ok: false, error: p.name + ' откроется на этапе «' + STAGES[p.stage].title + '».' };
+    if (!(qty > 0)) return { ok: false, error: 'Количество должно быть больше нуля.' };
+    const cap = stageConf(state).capacity;
+    const free = cap - stockOf(state, storeId, pid);
+    if (qty > free) return { ok: false, error: 'На полке есть место только для ' + free + ' шт. (вместимость ' + cap + ').' };
+    const amount = qty * p.buy;
+    if (amount > state.cash) return { ok: false, error: 'Не хватает денег: поставка стоит ' + fmt(amount) + ', в кассе ' + fmt(state.cash) + '. Заказ не проведён, остатки и деньги не изменились.' };
+    state.cash -= amount;
+    store.stock[pid] = stockOf(state, storeId, pid) + qty;
+    const op = pushOp(state, { type: 'purchase', storeId, items: [[pid, qty, p.buy]], amount: -amount, source: source || 'manual' });
+    return { ok: true, op };
+  }
+
+  /** Продажа: запас уменьшается, деньги растут. Нельзя продать то, чего нет. items: [[pid, qty]] */
+  function sale(state, storeId, items, source) {
+    const store = storeById(state, storeId);
+    if (!store) return { ok: false, error: 'Нет такой точки.' };
+    const lines = [];
+    for (const [pid, qtyRaw] of items) {
+      const qty = Math.floor(Number(qtyRaw));
+      const p = productById[pid];
+      if (!p || !(qty > 0)) return { ok: false, error: 'Неверная строка чека.' };
+      if (stockOf(state, storeId, pid) < qty) return { ok: false, error: 'Нельзя продать ' + qty + ' шт. «' + p.name + '»: на остатке ' + stockOf(state, storeId, pid) + ' шт.' };
+      lines.push([pid, qty, p.sell]);
+    }
+    if (!lines.length) return { ok: false, error: 'Пустой чек.' };
+    let amount = 0;
+    for (const [pid, qty, price] of lines) { store.stock[pid] -= qty; amount += qty * price; }
+    state.cash += amount;
+    const op = pushOp(state, { type: 'sale', storeId, items: lines, amount, source: source || 'manual' });
+    return { ok: true, op };
+  }
+
+  /** Деньги, которые владелец забирает себе. Учитываются отдельно и не являются расходом магазина. */
+  function withdraw(state, amount) {
+    amount = Math.floor(Number(amount));
+    if (!(amount > 0)) return { ok: false, error: 'Сумма должна быть больше нуля.' };
+    if (amount > state.cash) return { ok: false, error: 'В кассе только ' + fmt(state.cash) + '.' };
+    state.cash -= amount;
+    state.ownerTaken += amount;
+    const op = pushOp(state, { type: 'withdraw', storeId: null, items: [], amount: -amount, source: 'manual' });
+    return { ok: true, op };
+  }
+
+  // ---------- Развитие ----------
+  function totals(state) {
+    let revenue = 0;
+    for (const op of state.ops) if (op.type === 'sale') revenue += op.amount;
+    return { revenue };
+  }
+
+  function upgradeStatus(state) {
+    const next = STAGE_ORDER[stageIndex(state.stage) + 1];
+    const { revenue } = totals(state);
+    if (next) {
+      const u = UPGRADES[next];
+      return { kind: 'stage', target: next, title: STAGES[next].title, cost: u.cost, gives: u.gives,
+        needCash: u.cash, needRevenue: u.revenue, cash: state.cash, revenue,
+        ready: state.cash >= u.cash && revenue >= u.revenue };
+    }
+    if (state.stores.length < STAGES.chain.maxStores) {
+      return { kind: 'store', target: 'chain', title: 'Ещё одна точка', cost: NEW_STORE_COST,
+        gives: 'Новая точка со своими остатками и вкусами покупателей',
+        needCash: NEW_STORE_COST, needRevenue: 0, cash: state.cash, revenue, ready: state.cash >= NEW_STORE_COST };
+    }
+    return null;
+  }
+
+  function upgrade(state) {
+    const st = upgradeStatus(state);
+    if (!st) return { ok: false, error: 'Сеть уже максимального размера: ' + STAGES.chain.maxStores + ' точки.' };
+    if (!st.ready) return { ok: false, error: 'Условия ещё не выполнены: нужно ' + fmt(st.needCash) + ' в кассе' + (st.needRevenue ? ' и выручка ' + fmt(st.needRevenue) + ' за всё время' : '') + '.' };
+    state.cash -= st.cost;
+    let text;
+    if (st.kind === 'stage') {
+      const prev = state.stage;
+      state.stage = st.target;
+      if (st.target === 'chain') state.stores.push(makeStore(state, state.stores.length, state.day));
+      // Новые товары получают стартовый прогноз, выученный спрос по старым товарам сохраняется.
+      seedForecasts(state);
+      text = STAGES[prev].title + ' → ' + STAGES[st.target].title + '. Вложено ' + fmt(st.cost) + '. ' + st.gives + '.';
+    } else {
+      state.stores.push(makeStore(state, state.stores.length, state.day));
+      seedForecasts(state);
+      text = 'Открыта точка «' + state.stores[state.stores.length - 1].name + '». Вложено ' + fmt(st.cost) + '.';
+    }
+    const op = pushOp(state, { type: 'invest', storeId: state.stores[state.stores.length - 1].id, items: [], amount: -st.cost, source: 'manual', note: text });
+    logEvent(state, 'stage', text);
+    return { ok: true, op };
+  }
+
+  // ---------- Автоматизация ----------
+  /** Правило: если остаток ≤ min, заказать qty шт. (mode fixed) или запас на coverDays дней по прогнозу (mode forecast). */
+  function addRule(state, rule) {
+    const r = Object.assign({ id: state.nextRuleId++, enabled: true, mode: 'fixed', min: 10, qty: 30, coverDays: 3, fired: 0 }, rule);
+    if (!storeById(state, r.storeId) && r.storeId !== '*') return { ok: false, error: 'Нет такой точки.' };
+    if (r.productId !== '*' && !productById[r.productId]) return { ok: false, error: 'Нет такого товара.' };
+    r.min = Math.max(0, Math.floor(Number(r.min)));
+    r.qty = Math.max(1, Math.floor(Number(r.qty)));
+    r.coverDays = Math.max(1, Math.floor(Number(r.coverDays)));
+    state.rules.push(r);
+    return { ok: true, rule: r };
+  }
+
+  function removeRule(state, id) { state.rules = state.rules.filter(r => r.id !== id); }
+
+  function runAutomation(state) {
+    const results = [];
+    const available = productsForStage(state.stage);
+    for (const rule of state.rules) {
+      if (!rule.enabled) continue;
+      const stores = rule.storeId === '*' ? state.stores : [storeById(state, rule.storeId)].filter(Boolean);
+      const prods = rule.productId === '*' ? available : available.filter(p => p.id === rule.productId);
+      for (const store of stores) for (const p of prods) {
+        const have = stockOf(state, store.id, p.id);
+        if (have > rule.min) continue;
+        const cap = stageConf(state).capacity;
+        let want;
+        if (rule.mode === 'forecast') {
+          const f = getForecast(state, store.id, p.id);
+          want = Math.ceil(f * rule.coverDays) - have;
+          want = Math.max(want, rule.min + 1 - have);
+        } else want = rule.qty;
+        want = Math.min(want, cap - have);
+        if (want <= 0) continue;
+        const affordable = Math.floor(Math.max(0, state.cash) / p.buy);
+        const qty = Math.min(want, affordable);
+        const base = 'Правило №' + rule.id + ': «' + p.name + '» в точке «' + store.name + '» остаток ' + have + ' ≤ ' + rule.min + '.';
+        if (qty <= 0) {
+          const text = base + ' Нужно заказать ' + want + ' шт. на ' + fmt(want * p.buy) + ', но в кассе ' + fmt(state.cash) + '. Заказ пропущен, повторим завтра.';
+          logEvent(state, 'auto-fail', text, { ruleId: rule.id });
+          results.push({ ok: false, text });
+          continue;
+        }
+        const res = purchase(state, store.id, p.id, qty, 'auto');
+        if (res.ok) {
+          res.op.ruleId = rule.id;
+          rule.fired++;
+          const part = qty < want ? ' Денег хватило только на ' + qty + ' из ' + want + ' шт.' : '';
+          const text = base + ' Заказано ' + qty + ' шт. на ' + fmt(qty * p.buy) + '. Остаток стал ' + stockOf(state, store.id, p.id) + '.' + part;
+          logEvent(state, 'auto', text, { ruleId: rule.id, opId: res.op.id });
+          results.push({ ok: true, text, op: res.op });
+        }
+      }
+    }
+    return results;
+  }
+
+  // ---------- Адаптация: прогноз спроса по накопленным продажам ----------
+  // Сигнал: фактический спрос за день = продано + упущено (покупатель хотел, но товара не было).
+  // Правило: прогноз ← прогноз + α × (спрос дня − прогноз). Используется в правилах mode=forecast.
+  function key(storeId, pid) { return storeId + ':' + pid; }
+
+  function seedForecasts(state) {
+    for (const store of state.stores) for (const p of productsForStage(state.stage)) {
+      const k = key(store.id, p.id);
+      if (!state.adaptation.forecast[k]) {
+        const v = initialForecast(state.stage, p.id);
+        state.adaptation.forecast[k] = { value: v, initial: v, obs: 0, updatedDay: null };
+      }
+    }
+  }
+
+  function resetAdaptation(state, silent) {
+    state.adaptation.forecast = {};
+    state.adaptation.log = [];
+    seedForecasts(state);
+    if (!silent) logEvent(state, 'adapt', 'Параметры адаптации сброшены к начальным. Проведённые операции не изменились.');
+  }
+
+  function getForecast(state, storeId, pid) {
+    const f = state.adaptation.forecast[key(storeId, pid)];
+    return f ? f.value : initialForecast(state.stage, pid);
+  }
+
+  function setAlpha(state, alpha) {
+    const a = Number(alpha);
+    if (!(a > 0 && a <= 1)) return { ok: false, error: 'α должна быть от 0,01 до 1.' };
+    state.adaptation.alpha = Math.round(a * 100) / 100;
+    return { ok: true };
+  }
+
+  function updateAdaptation(state, demandByKey) {
+    const alpha = state.adaptation.alpha;
+    for (const k of Object.keys(state.adaptation.forecast)) {
+      const f = state.adaptation.forecast[k];
+      const d = demandByKey[k] || 0;
+      const before = f.value;
+      f.value = Math.round((before + alpha * (d - before)) * 100) / 100;
+      f.obs++;
+      f.updatedDay = state.day;
+      f.lastDemand = d;
+    }
+    state.adaptation.log.push({ day: state.day, demand: demandByKey });
+    if (state.adaptation.log.length > 400) state.adaptation.log.shift();
+  }
+
+  // ---------- Симуляция дня ----------
+  function simulateDay(state) {
+    const conf = stageConf(state);
+    const auto = runAutomation(state);
+    const available = productsForStage(state.stage);
+    const demand = {}; // продано + упущено, по ключу точка:товар
+    const day = { day: state.day, sold: 0, lost: 0, revenue: 0, customers: 0, autoOrders: auto.filter(a => a.ok).length };
+
+    for (const store of state.stores) {
+      const n = randInt(state, conf.customers[0], conf.customers[1]);
+      const weights = available.map(p => p.weight * store.taste[p.id]);
+      const wsum = weights.reduce((a, b) => a + b, 0);
+      for (let c = 0; c < n; c++) {
+        day.customers++;
+        const items = randInt(state, 1, 3);
+        const basket = {};
+        for (let i = 0; i < items; i++) {
+          let r = rng(state) * wsum, idx = 0;
+          while (r > weights[idx]) { r -= weights[idx]; idx++; }
+          let p = available[Math.min(idx, available.length - 1)];
+          const k = key(store.id, p.id);
+          demand[k] = (demand[k] || 0) + 1;
+          const have = (store.stock[p.id] || 0) - (basket[p.id] || 0);
+          if (have <= 0) {
+            day.lost++;
+            if (rng(state) < LOST_SWITCH_CHANCE) {
+              const alt = available.filter(q => (store.stock[q.id] || 0) - (basket[q.id] || 0) > 0);
+              if (!alt.length) continue;
+              p = alt[Math.floor(rng(state) * alt.length)];
+            } else continue;
+          }
+          basket[p.id] = (basket[p.id] || 0) + 1;
+        }
+        const lines = Object.entries(basket);
+        if (lines.length) {
+          const res = sale(state, store.id, lines, 'sim');
+          if (res.ok) { day.sold += lines.reduce((s, l) => s + l[1], 0); day.revenue += res.op.amount; }
+        }
+      }
+      // Расходы точки за день обязательны. Если денег не хватает, касса уходит в минус:
+      // закупки и вывод денег блокируются, пока продажи не вернут кассу в плюс.
+      state.cash -= conf.rent;
+      pushOp(state, { type: 'expense', storeId: store.id, items: [], amount: -conf.rent, source: 'sim', note: 'Аренда и коммунальные за день' });
+      if (state.cash < 0) logEvent(state, 'warn', 'Касса ушла в минус после аренды точки «' + store.name + '»: ' + fmt(state.cash) + '. Закупки заблокированы, пока продажи не покроют долг.');
+    }
+    updateAdaptation(state, demand);
+    state.daily.push(day);
+    state.day++;
+    return day;
+  }
+
+  function simulateDays(state, n) {
+    const out = [];
+    for (let i = 0; i < n; i++) out.push(simulateDay(state));
+    return out;
+  }
+
+  // ---------- Отчёты и сверка ----------
+  /** Отчёт за период [from, to] по дням. Закупки не расход, а вложение в запасы: расходом становится себестоимость проданного. */
+  function report(state, from, to, storeId) {
+    const r = { revenue: 0, cogs: 0, expenses: 0, invest: 0, purchases: 0, withdrawn: 0, salesCount: 0, units: 0 };
+    for (const op of state.ops) {
+      if (op.day < from || op.day > to) continue;
+      if (storeId && op.storeId !== storeId && op.type !== 'withdraw') continue;
+      if (storeId && op.type === 'withdraw') continue;
+      if (op.type === 'sale') {
+        r.revenue += op.amount; r.salesCount++;
+        for (const [pid, q] of op.items) { r.cogs += q * productById[pid].buy; r.units += q; }
+      } else if (op.type === 'expense') r.expenses += -op.amount;
+      else if (op.type === 'invest') r.invest += -op.amount;
+      else if (op.type === 'purchase') r.purchases += -op.amount;
+      else if (op.type === 'withdraw') r.withdrawn += -op.amount;
+    }
+    r.gross = r.revenue - r.cogs;
+    r.profit = r.gross - r.expenses;
+    return r;
+  }
+
+  /** Сверка: пересчитываем деньги и остатки только по журналу операций и сравниваем с текущим состоянием. */
+  function reconcile(state) {
+    let cash = START_CASH, owner = 0;
+    const stock = {};
+    for (const op of state.ops) {
+      cash += op.amount;
+      if (op.type === 'withdraw') owner += -op.amount;
+      for (const [pid, q] of op.items) {
+        const k = key(op.storeId, pid);
+        if (op.type === 'purchase') stock[k] = (stock[k] || 0) + q;
+        if (op.type === 'sale') stock[k] = (stock[k] || 0) - q;
+      }
+    }
+    const stockRows = [];
+    for (const store of state.stores) for (const p of PRODUCTS) {
+      const actual = store.stock[p.id] || 0;
+      const fromOps = stock[key(store.id, p.id)] || 0;
+      if (actual || fromOps) stockRows.push({ storeId: store.id, store: store.name, pid: p.id, name: p.name, actual, fromOps, ok: actual === fromOps });
+    }
+    const cashOk = cash === state.cash;
+    const ownerOk = owner === state.ownerTaken;
+    return { startCash: START_CASH, cashFromOps: cash, cash: state.cash, cashOk, ownerFromOps: owner, owner: state.ownerTaken, ownerOk,
+      stockRows, stockOk: stockRows.every(r => r.ok), ok: cashOk && ownerOk && stockRows.every(r => r.ok), opsCount: state.ops.length };
+  }
+
+  // ---------- Сохранение ----------
+  // Операции хранятся компактными массивами: так 20+ тысяч операций помещаются в localStorage.
+  const OP_FIELDS = ['id', 'day', 'type', 'storeId', 'items', 'amount', 'cashAfter', 'source', 'ruleId', 'note'];
+  function packOp(op) {
+    const a = OP_FIELDS.map(f => op[f] === undefined ? null : op[f]);
+    while (a.length && a[a.length - 1] === null) a.pop();
+    return a;
+  }
+  function unpackOp(a) {
+    const op = {};
+    OP_FIELDS.forEach((f, i) => { if (a[i] !== null && a[i] !== undefined) op[f] = a[i]; });
+    if (!op.items) op.items = [];
+    if (op.storeId === undefined) op.storeId = null;
+    return op;
+  }
+  function serialize(state) {
+    return JSON.stringify(Object.assign({}, state, { ops: undefined, packedOps: state.ops.map(packOp) }));
+  }
+  function deserialize(text) {
+    const s = JSON.parse(text);
+    if (!s || s.version !== VERSION || !Array.isArray(s.packedOps)) throw new Error('Сохранение повреждено или от другой версии.');
+    s.ops = s.packedOps.map(unpackOp);
+    delete s.packedOps;
+    return s;
+  }
+
+  const Engine = {
+    VERSION, START_CASH, PRODUCTS, STAGES, STAGE_ORDER, UPGRADES, NEW_STORE_COST, DEFAULT_ALPHA,
+    productById, productsForStage, newGame, purchase, sale, withdraw, upgrade, upgradeStatus, totals,
+    addRule, removeRule, runAutomation, simulateDay, simulateDays, getForecast, resetAdaptation, setAlpha,
+    initialForecast, report, reconcile, serialize, deserialize, fmt, stockOf, storeById
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = Engine; else root.Engine = Engine;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Интерфейс игры. Вся логика денег и остатков живёт в engine.js, здесь только отображение и действия игрока. */
+(function () {
+  'use strict';
+  const E = window.Engine;
+  const SAVE_KEY = 'larek-to-chain-save-v1';
+  const $ = id => document.getElementById(id);
+  const fmt = E.fmt;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  let state;
+  let ui = { tab: 'shop', store: 's1', opsPage: 0 };
+  const PAGE = 50;
+  const TYPE_NAMES = { sale: 'Продажа', purchase: 'Поставка', expense: 'Расход', withdraw: 'Забрал себе', invest: 'Вложение' };
+  const SOURCE_NAMES = { manual: 'вручную', auto: 'авто', sim: 'симуляция' };
+
+  // ---------- Сохранение ----------
+  function save() {
+    try { localStorage.setItem(SAVE_KEY, E.serialize(state)); }
+    catch (e) { toast('Не удалось сохранить прогресс в браузере: ' + e.message + '. Скачайте сохранение через меню ⋯.', 'error'); }
+  }
+  function load() {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return E.newGame(Date.now() % 1e9);
+    try { return E.deserialize(raw); }
+    catch (e) { toast('Сохранение не прочиталось (' + e.message + '). Начата новая игра.', 'error'); return E.newGame(Date.now() % 1e9); }
+  }
+
+  function toast(text, kind) {
+    const el = document.createElement('div');
+    el.className = 'toast ' + (kind || '');
+    el.textContent = text;
+    const box = $('toasts');
+    box.appendChild(el);
+    while (box.children.length > 3) box.firstChild.remove();
+    setTimeout(() => el.remove(), kind === 'error' ? 6000 : 3500);
+  }
+
+  function act(result, okText) {
+    if (!result.ok) { toast(result.error, 'error'); return false; }
+    if (okText) toast(okText, 'good');
+    save(); render();
+    return true;
+  }
+
+  // ---------- Общие куски ----------
+  function storeOptions(withAll, allLabel) {
+    return (withAll ? '<option value="">' + (allLabel || 'Все точки') + '</option>' : '') +
+      state.stores.map(s => '<option value="' + s.id + '">' + esc(s.name) + '</option>').join('');
+  }
+  function setOptions(sel, html) { const v = sel.value; sel.innerHTML = html; if ([...sel.options].some(o => o.value === v)) sel.value = v; }
+  function itemsText(op) {
+    return op.items.map(([pid, q, price]) => {
+      const p = E.productById[pid];
+      return p.emoji + ' ' + esc(p.name) + ' × ' + q + ' по ' + fmt(price);
+    }).join('<br>');
+  }
+  function stockDelta(op) {
+    if (op.type === 'purchase') return op.items.map(([pid, q]) => E.productById[pid].name + ' +' + q).join(', ');
+    if (op.type === 'sale') return op.items.map(([pid, q]) => E.productById[pid].name + ' −' + q).join(', ');
+    return 'остатки не меняются';
+  }
+  function storeName(id) { const s = E.storeById(state, id); return s ? s.name : '—'; }
+  function lastDays(n) { return state.daily.slice(-n); }
+
+  // ---------- Показатели ----------
+  function renderKpis() {
+    const { revenue } = E.totals(state);
+    const to = state.day - 1, from = Math.max(1, to - 6);
+    const rep7 = E.report(state, from, Math.max(from, to));
+    const y = state.daily[state.daily.length - 1];
+    const cards = [
+      { cls: state.cash < 0 ? 'negative' : 'money', label: 'Деньги бизнеса', value: fmt(state.cash), note: state.cash < 0 ? 'касса в минусе, закупки закрыты' : 'в кассе всех точек' },
+      { cls: 'owner', label: 'Забрано себе', value: fmt(state.ownerTaken), note: 'отдельно от кассы' },
+      { label: 'Выручка за всё время', value: fmt(revenue), note: state.ops.length.toLocaleString('ru-RU') + ' операций' },
+      { cls: rep7.profit < 0 ? 'negative' : '', label: 'Прибыль за 7 дней', value: fmt(rep7.profit), note: 'выручка − себестоимость − расходы' },
+      { label: 'Покупателей вчера', value: y ? y.customers : '—', note: y ? 'продано ' + y.sold + ' шт.' : 'день ещё не прожит' },
+      { cls: y && y.lost ? 'negative' : '', label: 'Упущено вчера', value: y ? y.lost + ' шт.' : '—', note: 'не было товара на полке' }
+    ];
+    $('kpis').innerHTML = cards.map(c => '<div class="kpi ' + (c.cls || '') + '"><div class="label">' + c.label + '</div><div class="value">' + c.value + '</div><div class="note">' + c.note + '</div></div>').join('');
+    const st = E.STAGES[state.stage];
+    $('stageIcon').textContent = st.icon;
+    $('stageTitle').textContent = st.title + (state.stores.length > 1 ? ', ' + state.stores.length + ' точки' : '');
+    $('dayNum').textContent = state.day;
+  }
+
+  // ---------- Магазин ----------
+  function renderShop() {
+    if (!E.storeById(state, ui.store)) ui.store = state.stores[0].id;
+    const store = E.storeById(state, ui.store);
+    $('storeSwitch').innerHTML = state.stores.map(s => '<button data-store="' + s.id + '" class="' + (s.id === ui.store ? 'active' : '') + '">' + E.STAGES[state.stage].icon + ' ' + esc(s.name) + '</button>').join('');
+    $('building').textContent = E.STAGES[state.stage].icon;
+    const conf = E.STAGES[state.stage];
+    $('sceneHint').textContent = 'Полка до ' + conf.capacity + ' шт. на товар · ' + conf.customers[0] + '–' + conf.customers[1] + ' покупателей в день · аренда ' + fmt(conf.rent) + ' в день';
+    const available = E.productsForStage(state.stage);
+    $('shelves').innerHTML = E.PRODUCTS.map(p => {
+      const locked = !available.includes(p);
+      if (locked) return '<div class="item locked"><div class="item-head"><span class="item-emoji">' + p.emoji + '</span><div><div class="item-name">' + esc(p.name) + '</div><div class="item-prices">🔒 откроется на этапе «' + E.STAGES[p.stage].title + '»</div></div></div></div>';
+      const have = store.stock[p.id] || 0;
+      const f = E.getForecast(state, store.id, p.id);
+      const days = f > 0 ? have / f : Infinity;
+      const cls = have === 0 ? 'empty' : days < 1.5 ? 'low' : '';
+      return '<div class="item ' + cls + '">' +
+        '<div class="item-head"><span class="item-emoji">' + p.emoji + '</span><div><div class="item-name">' + esc(p.name) + '</div>' +
+        '<div class="item-prices">закупка ' + fmt(p.buy) + ' · продажа ' + fmt(p.sell) + '</div></div></div>' +
+        '<div class="bar"><i style="width:' + Math.min(100, have / conf.capacity * 100) + '%"></i></div>' +
+        '<div class="item-meta"><span>остаток <b>' + have + '</b> / ' + conf.capacity + '</span><span>прогноз ' + f.toFixed(1) + ' в день</span></div>' +
+        '<div class="item-actions">' +
+        '<input type="number" min="1" value="' + Math.max(1, Math.min(conf.capacity - have, Math.ceil(f * 3))) + '" id="q-' + p.id + '" aria-label="Количество для закупки">' +
+        '<button class="btn small" data-buy="' + p.id + '">Закупить</button>' +
+        '<button class="btn small" data-sell="' + p.id + '" ' + (have ? '' : 'disabled') + ' title="Обслужить покупателя вручную: продать 1 шт.">Продать 1</button>' +
+        '</div></div>';
+    }).join('');
+    renderNextStage();
+    renderFeed($('feed'), state.events.slice(-60).reverse());
+  }
+
+  function progressRow(label, have, need) {
+    const pct = Math.max(0, Math.min(100, need ? have / need * 100 : 100));
+    return '<div class="progress"><div class="lbl"><span>' + label + '</span><span>' + fmt(have) + ' / ' + fmt(need) + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+  }
+
+  function renderNextStage() {
+    const st = E.upgradeStatus(state);
+    if (!st) { $('nextStage').innerHTML = '<p>Сеть максимального размера. Развивайте точки и забирайте прибыль.</p>'; return; }
+    $('nextStage').innerHTML =
+      '<div><b>' + (st.kind === 'stage' ? E.STAGES[st.target].icon + ' ' : '➕ ') + esc(st.title) + '</b></div>' +
+      progressRow('Деньги в кассе', state.cash, st.needCash) +
+      (st.needRevenue ? progressRow('Выручка за всё время', st.revenue, st.needRevenue) : '') +
+      '<div class="next-gives">Стоимость ' + fmt(st.cost) + '. Даёт: ' + esc(st.gives) + '.</div>' +
+      '<button class="btn primary" data-upgrade ' + (st.ready ? '' : 'disabled') + '>' + (st.ready ? 'Расшириться' : 'Условия ещё не выполнены') + '</button>';
+  }
+
+  function renderFeed(el, events) {
+    if (!events.length) { el.innerHTML = '<li class="muted">Пока событий нет.</li>'; return; }
+    el.innerHTML = events.map(e => '<li class="' + e.kind + '"><span class="d">день ' + e.day + '</span>' + esc(e.text) + '</li>').join('');
+  }
+
+  function animateDay(day) {
+    const street = $('street');
+    const n = Math.min(8, Math.max(1, Math.round(day.customers / 6)));
+    const people = ['🧑', '👩', '👨‍🦳', '👧', '🧔', '👵', '🧑‍💼', '👦'];
+    for (let i = 0; i < n; i++) {
+      const w = document.createElement('div');
+      w.className = 'walker';
+      w.textContent = people[i % people.length];
+      w.style.animationDelay = (i * 0.25) + 's';
+      street.appendChild(w);
+      setTimeout(() => w.remove(), 2600 + i * 250);
+    }
+    const coin = document.createElement('div');
+    coin.className = 'coin';
+    coin.style.left = 'calc(50% + 40px)'; coin.style.top = '30px';
+    coin.textContent = '+' + fmt(day.revenue);
+    street.appendChild(coin);
+    setTimeout(() => coin.remove(), 1500);
+    const b = $('building'); b.classList.add('bump'); setTimeout(() => b.classList.remove('bump'), 300);
+  }
+
+  // ---------- Товары ----------
+  function renderGoods() {
+    setOptions($('goodsStore'), storeOptions(true));
+    const q = $('goodsSearch').value.trim().toLowerCase();
+    const sf = $('goodsStore').value;
+    const lowOnly = $('goodsLow').checked;
+    const from = Math.max(1, state.day - 7);
+    const sold7 = {};
+    for (let i = state.ops.length - 1; i >= 0; i--) {
+      const op = state.ops[i];
+      if (op.day < from) break;
+      if (op.type === 'sale') for (const [pid, qn] of op.items) sold7[op.storeId + ':' + pid] = (sold7[op.storeId + ':' + pid] || 0) + qn;
+    }
+    const rows = [];
+    for (const s of state.stores) for (const p of E.productsForStage(state.stage)) {
+      if (sf && s.id !== sf) continue;
+      if (q && !p.name.toLowerCase().includes(q)) continue;
+      const have = s.stock[p.id] || 0;
+      const f = E.getForecast(state, s.id, p.id);
+      const days = f > 0 ? have / f : Infinity;
+      if (lowOnly && days >= 1.5) continue;
+      rows.push('<tr><td>' + p.emoji + ' ' + esc(p.name) + '</td><td>' + esc(s.name) + '</td>' +
+        '<td class="num ' + (have === 0 ? 'bad' : '') + '">' + have + '</td>' +
+        '<td class="num">' + fmt(p.buy) + '</td><td class="num">' + fmt(p.sell) + '</td><td class="num">' + fmt(p.sell - p.buy) + '</td>' +
+        '<td class="num">' + f.toFixed(1) + '</td><td class="num">' + (isFinite(days) ? days.toFixed(1) + ' дн.' : '—') + '</td>' +
+        '<td class="num">' + (sold7[s.id + ':' + p.id] || 0) + '</td></tr>');
+    }
+    $('goodsTable').innerHTML = '<thead><tr><th>Товар</th><th>Точка</th><th class="num">Остаток</th><th class="num">Закупка</th><th class="num">Продажа</th><th class="num">Маржа</th><th class="num">Прогноз/день</th><th class="num">Хватит на</th><th class="num">Продано за 7 дн.</th></tr></thead><tbody>' +
+      (rows.join('') || '<tr><td colspan="9" class="muted">Ничего не найдено. Измените поиск или фильтры.</td></tr>') + '</tbody>';
+  }
+
+  // ---------- Операции ----------
+  function filteredOps() {
+    const q = $('opsSearch').value.trim().toLowerCase();
+    const t = $('opsType').value, s = $('opsStore').value, src = $('opsSource').value;
+    const from = Number($('opsFrom').value) || 1, to = Number($('opsTo').value) || Infinity;
+    const out = [];
+    for (let i = state.ops.length - 1; i >= 0; i--) {
+      const op = state.ops[i];
+      if (op.day < from || op.day > to) continue;
+      if (t && op.type !== t) continue;
+      if (s && op.storeId !== s) continue;
+      if (src && op.source !== src) continue;
+      if (q) {
+        const hay = ('#' + op.id + ' ' + (op.note || '') + ' ' + op.items.map(([pid]) => E.productById[pid].name).join(' ') + ' ' + TYPE_NAMES[op.type]).toLowerCase();
+        if (!hay.includes(q)) continue;
+      }
+      out.push(op);
+    }
+    return out;
+  }
+
+  function renderOps() {
+    setOptions($('opsStore'), storeOptions(true));
+    const ops = filteredOps();
+    let sum = 0, units = 0;
+    const byType = {};
+    for (const op of ops) { sum += op.amount; byType[op.type] = (byType[op.type] || 0) + op.amount; for (const it of op.items) units += it[1]; }
+    $('opsSum').innerHTML = '<span>Найдено: <b>' + ops.length.toLocaleString('ru-RU') + '</b></span><span>Итог по деньгам: <b class="' + (sum >= 0 ? 'plus' : 'minus') + '">' + fmt(sum) + '</b></span><span>Штук в строках: <b>' + units.toLocaleString('ru-RU') + '</b></span>' +
+      Object.entries(byType).map(([k, v]) => '<span>' + TYPE_NAMES[k] + ': <b>' + fmt(v) + '</b></span>').join('');
+    const pages = Math.max(1, Math.ceil(ops.length / PAGE));
+    ui.opsPage = Math.min(ui.opsPage, pages - 1);
+    const slice = ops.slice(ui.opsPage * PAGE, ui.opsPage * PAGE + PAGE);
+    $('opsTable').innerHTML = '<thead><tr><th>№</th><th>День</th><th>Тип</th><th>Точка</th><th>Товары</th><th>Остатки</th><th class="num">Сумма</th><th class="num">Касса до → после</th><th>Источник</th></tr></thead><tbody>' +
+      (slice.map(op => '<tr><td>#' + op.id + '</td><td>' + op.day + '</td><td><span class="badge b-' + op.type + '">' + TYPE_NAMES[op.type] + '</span></td>' +
+        '<td>' + esc(op.storeId ? storeName(op.storeId) : 'владелец') + '</td><td>' + (op.items.length ? itemsText(op) : esc(op.note || '—')) + '</td>' +
+        '<td class="delta">' + esc(stockDelta(op)) + '</td>' +
+        '<td class="num ' + (op.amount >= 0 ? 'plus' : 'minus') + '">' + (op.amount > 0 ? '+' : '') + fmt(op.amount) + '</td>' +
+        '<td class="num">' + fmt(op.cashAfter - op.amount) + ' → ' + fmt(op.cashAfter) + '</td>' +
+        '<td><span class="badge b-' + op.source + '">' + SOURCE_NAMES[op.source] + (op.ruleId ? ' · правило №' + op.ruleId : '') + '</span></td></tr>').join('') ||
+        '<tr><td colspan="9" class="muted">Операций нет. Закупите товар или проживите день.</td></tr>') + '</tbody>';
+    $('opsPager').innerHTML = pages > 1 ? '<button class="btn small" data-page="prev" ' + (ui.opsPage ? '' : 'disabled') + '>← Новее</button><span class="small muted">стр. ' + (ui.opsPage + 1) + ' из ' + pages + '</span><button class="btn small" data-page="next" ' + (ui.opsPage < pages - 1 ? '' : 'disabled') + '>Старее →</button>' : '';
+  }
+
+  // ---------- Отчёт и сверка ----------
+  function periodRange() {
+    const last = Math.max(1, state.day - 1);
+    const v = $('repPeriod').value;
+    $('repCustom').classList.toggle('hidden', v !== 'custom');
+    if (v === 'all') return [1, state.day];
+    if (v === 'custom') return [Number($('repFrom').value) || 1, Number($('repTo').value) || state.day];
+    const n = Number(v);
+    return [Math.max(1, last - n + 1), last];
+  }
+
+  function barChart(values, labels, color, title, line) {
+    if (!values.length) return '<p class="muted small">Данных пока нет: проживите несколько дней.</p>';
+    const W = 800, H = 180, pad = 24;
+    const max = Math.max(1, ...values, ...(line || []));
+    const bw = (W - pad * 2) / values.length;
+    const bars = values.map((v, i) => {
+      const h = (H - pad * 2) * (v / max);
+      return '<rect x="' + (pad + i * bw + 1) + '" y="' + (H - pad - h) + '" width="' + Math.max(1, bw - 2) + '" height="' + h + '" fill="' + color + '" rx="2"><title>' + labels[i] + ': ' + v + '</title></rect>';
+    }).join('');
+    const path = line ? '<polyline fill="none" stroke="#2a2118" stroke-width="2.5" points="' + line.map((v, i) => (pad + i * bw + bw / 2) + ',' + (H - pad - (H - pad * 2) * (v / max))).join(' ') + '"/>' : '';
+    return '<div class="small muted">' + title + ' · максимум ' + Math.round(max).toLocaleString('ru-RU') + '</div>' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="' + esc(title) + '">' + bars + path + '</svg>' +
+      '<div class="chart-axis"><span>' + labels[0] + '</span><span>' + labels[labels.length - 1] + '</span></div>';
+  }
+
+  function renderReport() {
+    setOptions($('repStore'), storeOptions(true, 'Все точки и владелец'));
+    const [from, to] = periodRange();
+    const sid = $('repStore').value || null;
+    const r = E.report(state, from, to, sid);
+    const card = (label, v, cls) => '<div class="rc ' + (cls || '') + '"><div class="label">' + label + '</div><div class="value">' + v + '</div></div>';
+    $('repCards').innerHTML =
+      card('Период', 'дни ' + from + '–' + to) +
+      card('Выручка', fmt(r.revenue)) + card('Себестоимость продаж', fmt(r.cogs)) + card('Валовая прибыль', fmt(r.gross)) +
+      card('Расходы (аренда)', fmt(r.expenses)) + card('Прибыль за период', fmt(r.profit), 'total') +
+      card('Чеков / штук', r.salesCount.toLocaleString('ru-RU') + ' / ' + r.units.toLocaleString('ru-RU')) +
+      card('Закуплено товара', fmt(r.purchases)) + card('Вложения в расширение', fmt(r.invest), 'side') +
+      (sid ? '' : card('Забрано себе за период', fmt(r.withdrawn), 'side'));
+    const days = [];
+    for (let d = from; d <= Math.min(to, state.day - 1); d++) days.push(d);
+    const revByDay = {};
+    for (const op of state.ops) if (op.type === 'sale' && op.day >= from && op.day <= to && (!sid || op.storeId === sid)) revByDay[op.day] = (revByDay[op.day] || 0) + op.amount;
+    const shown = days.slice(-60);
+    $('repChart').innerHTML = barChart(shown.map(d => revByDay[d] || 0), shown.map(d => 'день ' + d), '#2f8a4c', 'Выручка по дням, ₸' + (days.length > 60 ? ' (последние 60 дней периода)' : ''));
+    renderRecon();
+  }
+
+  function renderRecon() {
+    const rec = E.reconcile(state);
+    const mark = ok => ok ? '<span class="ok">✓ сходится</span>' : '<span class="bad">✗ расхождение</span>';
+    const bad = rec.stockRows.filter(r => !r.ok);
+    $('recon').innerHTML =
+      '<div class="recon-head"><span class="recon-status ' + (rec.ok ? 'ok' : 'bad') + '">' + (rec.ok ? '✓ Итоги сходятся с журналом' : '✗ Есть расхождения') + '</span>' +
+      '<span class="muted small">проверено операций: ' + rec.opsCount.toLocaleString('ru-RU') + '</span><button class="btn small" id="btnRecheck">Пересчитать</button></div>' +
+      '<div class="table-wrap"><table class="table"><thead><tr><th>Показатель</th><th class="num">По журналу операций</th><th class="num">В игре</th><th>Результат</th></tr></thead><tbody>' +
+      '<tr><td>Деньги бизнеса = старт ' + fmt(rec.startCash) + ' + продажи − поставки − расходы − вложения − забрано себе</td><td class="num">' + fmt(rec.cashFromOps) + '</td><td class="num">' + fmt(rec.cash) + '</td><td>' + mark(rec.cashOk) + '</td></tr>' +
+      '<tr><td>Забрано владельцем</td><td class="num">' + fmt(rec.ownerFromOps) + '</td><td class="num">' + fmt(rec.owner) + '</td><td>' + mark(rec.ownerOk) + '</td></tr>' +
+      '<tr><td>Остатки: строк товар × точка</td><td class="num">' + rec.stockRows.length + '</td><td class="num">' + rec.stockRows.filter(r => r.ok).length + ' совпало</td><td>' + mark(rec.stockOk) + '</td></tr>' +
+      '</tbody></table></div>' +
+      '<details class="explain"><summary>Остатки по каждому товару и точке</summary><div class="table-wrap"><table class="table"><thead><tr><th>Точка</th><th>Товар</th><th class="num">Поставки − продажи</th><th class="num">На полке</th><th>Результат</th></tr></thead><tbody>' +
+      rec.stockRows.map(r => '<tr><td>' + esc(r.store) + '</td><td>' + esc(r.name) + '</td><td class="num">' + r.fromOps + '</td><td class="num">' + r.actual + '</td><td>' + mark(r.ok) + '</td></tr>').join('') +
+      '</tbody></table></div></details>' + (bad.length ? '<p class="bad">Расхождения: ' + bad.map(b => esc(b.store + ' / ' + b.name)).join(', ') + '</p>' : '');
+  }
+
+  // ---------- Автоматизация ----------
+  function renderAuto() {
+    setOptions($('ruleStore'), '<option value="*">Все точки</option>' + storeOptions(false));
+    setOptions($('ruleProduct'), '<option value="*">Все товары</option>' + E.productsForStage(state.stage).map(p => '<option value="' + p.id + '">' + p.emoji + ' ' + esc(p.name) + '</option>').join(''));
+    const forecast = $('ruleMode').value === 'forecast';
+    $('ruleQtyWrap').classList.toggle('hidden', forecast);
+    $('ruleCoverWrap').classList.toggle('hidden', !forecast);
+    $('rulesTable').innerHTML = '<thead><tr><th>№</th><th>Вкл.</th><th>Точка</th><th>Товар</th><th>Условие</th><th>Действие</th><th class="num">Сработало</th><th></th></tr></thead><tbody>' +
+      (state.rules.map(r => '<tr><td>' + r.id + '</td><td><input type="checkbox" data-toggle="' + r.id + '" ' + (r.enabled ? 'checked' : '') + ' aria-label="Включить правило"></td>' +
+        '<td>' + esc(r.storeId === '*' ? 'все точки' : storeName(r.storeId)) + '</td>' +
+        '<td>' + (r.productId === '*' ? 'все товары' : E.productById[r.productId].emoji + ' ' + esc(E.productById[r.productId].name)) + '</td>' +
+        '<td>остаток ≤ ' + r.min + '</td><td>' + (r.mode === 'forecast' ? 'заказать запас на ' + r.coverDays + ' дн. по прогнозу' : 'заказать ' + r.qty + ' шт.') + '</td>' +
+        '<td class="num">' + r.fired + ' раз</td><td><button class="btn small danger" data-del-rule="' + r.id + '">Удалить</button></td></tr>').join('') ||
+        '<tr><td colspan="8" class="muted">Правил нет. Без них полки быстро опустеют, если проживать дни пачкой.</td></tr>') + '</tbody>';
+    renderFeed($('autoFeed'), state.events.filter(e => e.kind === 'auto' || e.kind === 'auto-fail').slice(-80).reverse());
+  }
+
+  // ---------- Адаптация ----------
+  function renderAdapt() {
+    setOptions($('adaptStore'), storeOptions(false));
+    const sid = $('adaptStore').value || state.stores[0].id;
+    $('alphaInput').value = state.adaptation.alpha;
+    const rows = E.productsForStage(state.stage).map(p => {
+      const f = state.adaptation.forecast[sid + ':' + p.id];
+      if (!f) return '';
+      const ch = f.initial ? (f.value - f.initial) / f.initial * 100 : 0;
+      return '<tr><td>' + p.emoji + ' ' + esc(p.name) + '</td><td class="num">' + f.initial.toFixed(1) + '</td><td class="num"><b>' + f.value.toFixed(1) + '</b></td>' +
+        '<td class="num ' + (ch > 0 ? 'plus' : ch < 0 ? 'minus' : '') + '">' + (ch > 0 ? '+' : '') + ch.toFixed(0) + '%</td>' +
+        '<td class="num">' + (f.lastDemand !== undefined ? f.lastDemand : '—') + '</td><td class="num">' + f.obs + '</td><td class="num">' + (f.updatedDay || '—') + '</td></tr>';
+    }).join('');
+    $('adaptTable').innerHTML = '<thead><tr><th>Товар</th><th class="num">Начальный прогноз, шт./день</th><th class="num">Текущий</th><th class="num">Изменение</th><th class="num">Спрос вчера</th><th class="num">Наблюдений</th><th class="num">Обновлён в день</th></tr></thead><tbody>' + rows + '</tbody>';
+    setOptions($('adaptChartProduct'), E.productsForStage(state.stage).map(p => '<option value="' + p.id + '">' + p.emoji + ' ' + esc(p.name) + '</option>').join(''));
+    const pid = $('adaptChartProduct').value;
+    // Восстанавливаем траекторию прогноза по журналу адаптации (после сброса журнал начинается заново).
+    const log = state.adaptation.log.slice(-60);
+    const k = sid + ':' + pid;
+    const f = state.adaptation.forecast[k];
+    if (!f || !log.length) { $('adaptChart').innerHTML = '<p class="muted small">Проживите хотя бы день после старта или сброса, чтобы увидеть, как прогноз догоняет спрос.</p>'; return; }
+    let val = f.initial;
+    const startIdx = state.adaptation.log.length - log.length;
+    for (let i = 0; i < startIdx; i++) { const d = state.adaptation.log[i].demand[k] || 0; val = val + state.adaptation.alpha * (d - val); }
+    const demand = [], line = [], labels = [];
+    for (const e of log) { const d = e.demand[k] || 0; demand.push(d); val = val + state.adaptation.alpha * (d - val); line.push(Math.round(val * 10) / 10); labels.push('день ' + e.day); }
+    $('adaptChart').innerHTML = barChart(demand, labels, '#9cc3e8', 'Столбики: спрос дня (продано + упущено), линия: прогноз после обновления. α влияет на скорость, с которой линия догоняет столбики.', line);
+  }
+
+  // ---------- Развитие ----------
+  function renderGrowth() {
+    const cur = E.STAGE_ORDER.indexOf(state.stage);
+    const { revenue } = E.totals(state);
+    $('stages').innerHTML = E.STAGE_ORDER.map((sid, i) => {
+      const st = E.STAGES[sid];
+      const u = E.UPGRADES[sid];
+      const prods = E.PRODUCTS.filter(p => p.stage === sid).map(p => p.emoji + ' ' + p.name).join(', ');
+      const cls = i === cur ? 'current' : i < cur ? 'done' : '';
+      const cond = u ? '<p><b>Чтобы перейти на этот этап:</b> ' + fmt(u.cash) + ' в кассе и выручка ' + fmt(u.revenue) + ' за всё время. Стоимость ' + fmt(u.cost) + '.</p>' +
+        (i === cur + 1 ? progressRow('Деньги', state.cash, u.cash) + progressRow('Выручка', revenue, u.revenue) : '') : '<p><b>Старт игры.</b> Капитал ' + fmt(E.START_CASH) + '.</p>';
+      return '<div class="stage-card ' + cls + '"><div class="big">' + st.icon + '</div><h3>' + st.title + (i === cur ? ' · вы здесь' : i < cur ? ' · пройдено' : '') + '</h3>' + cond +
+        '<ul><li>Покупателей в день на точку: ' + st.customers[0] + '–' + st.customers[1] + '</li><li>Полка: до ' + st.capacity + ' шт. каждого товара</li><li>Аренда: ' + fmt(st.rent) + ' в день на точку</li>' +
+        '<li>Точек: до ' + st.maxStores + (sid === 'chain' ? ', каждая следующая стоит ' + fmt(E.NEW_STORE_COST) : '') + '</li>' + (prods ? '<li>Новые товары: ' + esc(prods) + '</li>' : '') + '</ul>' +
+        (u ? '<p class="muted small">' + esc(u.gives) + '</p>' : '') + '</div>';
+    }).join('');
+  }
+
+  // ---------- Рендер ----------
+  function render() {
+    renderKpis();
+    const map = { shop: renderShop, goods: renderGoods, ops: renderOps, report: renderReport, auto: renderAuto, adapt: renderAdapt, growth: renderGrowth };
+    map[ui.tab]();
+  }
+
+  function runDays(n) {
+    const before = { cash: state.cash, ops: state.ops.length };
+    let days;
+    try { days = E.simulateDays(state, n); }
+    catch (e) { toast('Симуляция остановилась с ошибкой: ' + e.message, 'error'); return; }
+    save(); render();
+    const sold = days.reduce((s, d) => s + d.sold, 0), lost = days.reduce((s, d) => s + d.lost, 0), auto = days.reduce((s, d) => s + d.autoOrders, 0);
+    if (n === 1 && ui.tab === 'shop') animateDay(days[0]);
+    toast((n === 1 ? 'День ' + days[0].day : 'Прожито ' + n + ' дней') + ': продано ' + sold + ' шт., упущено ' + lost + ', автозаказов ' + auto +
+      ', операций +' + (state.ops.length - before.ops) + ', касса ' + fmt(before.cash) + ' → ' + fmt(state.cash) + '.');
+    if (lost > sold && !state.rules.length) toast('Покупатели уходят без товара. Закупите товар или настройте автозаказ во вкладке «Автоматизация».', 'error');
+  }
+
+  // ---------- События ----------
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button, [data-tab]');
+    if (!t) return;
+    if (t.dataset.tab) {
+      ui.tab = t.dataset.tab;
+      document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b === t));
+      document.querySelectorAll('.tab').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + ui.tab));
+      render();
+      return;
+    }
+    if (t.dataset.store) { ui.store = t.dataset.store; render(); return; }
+    if (t.dataset.buy) {
+      const qty = $('q-' + t.dataset.buy).value;
+      const p = E.productById[t.dataset.buy];
+      act(E.purchase(state, ui.store, p.id, qty), 'Поставка: ' + p.name + ' +' + qty + ' шт.');
+      return;
+    }
+    if (t.dataset.sell) { const p = E.productById[t.dataset.sell]; act(E.sale(state, ui.store, [[p.id, 1]]), 'Продано: ' + p.name + ' за ' + fmt(p.sell)); return; }
+    if (t.hasAttribute('data-upgrade')) { const r = E.upgrade(state); if (act(r)) toast(r.op.note, 'good'); return; }
+    if (t.dataset.delRule) { E.removeRule(state, Number(t.dataset.delRule)); save(); render(); return; }
+    if (t.dataset.page) { ui.opsPage += t.dataset.page === 'next' ? 1 : -1; renderOps(); return; }
+    if (t.id === 'btnRecheck') { renderRecon(); toast('Сверка пересчитана по ' + state.ops.length + ' операциям.'); return; }
+  });
+
+  document.addEventListener('change', e => {
+    if (e.target.dataset && e.target.dataset.toggle) {
+      const r = state.rules.find(x => x.id === Number(e.target.dataset.toggle));
+      if (r) { r.enabled = e.target.checked; save(); render(); }
+    }
+  });
+
+  $('btnDay').onclick = () => runDays(1);
+  $('btnDay7').onclick = () => runDays(7);
+  $('btnDay30').onclick = () => runDays(30);
+  $('withdrawForm').onsubmit = e => { e.preventDefault(); const v = $('withdrawAmount').value; if (act(E.withdraw(state, v), 'Забрано себе ' + fmt(Number(v)))) $('withdrawAmount').value = ''; };
+  $('ruleForm').onsubmit = e => {
+    e.preventDefault();
+    const r = E.addRule(state, { storeId: $('ruleStore').value, productId: $('ruleProduct').value, min: $('ruleMin').value, mode: $('ruleMode').value, qty: $('ruleQty').value, coverDays: $('ruleCover').value });
+    act(r, r.ok ? 'Правило №' + r.rule.id + ' добавлено. Сработает завтра утром.' : '');
+  };
+  $('ruleMode').onchange = renderAuto;
+  $('alphaForm').onsubmit = e => { e.preventDefault(); act(E.setAlpha(state, $('alphaInput').value), 'α = ' + $('alphaInput').value + '. Применится со следующего дня.'); };
+  $('btnResetAdapt').onclick = () => { if (confirmInline('Сбросить выученный прогноз спроса к начальным значениям?')) { E.resetAdaptation(state); save(); render(); toast('Адаптация сброшена. Операции не изменились.', 'good'); } };
+  ['goodsSearch', 'goodsStore', 'goodsLow'].forEach(id => $(id).addEventListener('input', renderGoods));
+  ['opsSearch', 'opsType', 'opsStore', 'opsSource', 'opsFrom', 'opsTo'].forEach(id => $(id).addEventListener('input', () => { ui.opsPage = 0; renderOps(); }));
+  ['repPeriod', 'repFrom', 'repTo', 'repStore'].forEach(id => $(id).addEventListener('input', renderReport));
+  ['adaptStore', 'adaptChartProduct'].forEach(id => $(id).addEventListener('input', renderAdapt));
+
+  // Подтверждение без window.confirm: второе нажатие в течение 4 секунд.
+  let pending = null;
+  function confirmInline(text) {
+    if (pending && pending.text === text && Date.now() - pending.at < 4000) { pending = null; return true; }
+    pending = { text, at: Date.now() };
+    toast(text + ' Нажмите ещё раз, чтобы подтвердить.');
+    return false;
+  }
+
+  $('btnNewGame').onclick = () => {
+    if (!confirmInline('Начать заново? Текущий прогресс удалится.')) return;
+    state = E.newGame(Date.now() % 1e9); ui.store = 's1'; save(); render(); toast('Новая игра.', 'good');
+  };
+  $('btnExport').onclick = () => {
+    const blob = new Blob([E.serialize(state)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'larek-save-day-' + state.day + '.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $('fileImport').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { state = E.deserialize(await f.text()); save(); render(); toast('Сохранение загружено: день ' + state.day + '.', 'good'); }
+    catch (err) { toast('Файл не подошёл: ' + err.message, 'error'); }
+    e.target.value = '';
+  };
+
+  state = load();
+  window.__game = () => state; // для отладки в консоли
+  render();
+})();
+
+</script>
+</body>
+</html>
